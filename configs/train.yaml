@@ -1,0 +1,41 @@
+data:
+  _target_: shakespeare_datasets.ShakespeareData
+  batch_size: 64
+  seq_len: ${model.config.seq_len}
+
+
+model: 
+  _target_: model.TransformerDecoder 
+  config:
+    seq_len: 128
+    d_in: 768 
+    d_model: 768
+    n_heads: 12
+    n_layers: 4
+    vocab_size: 65
+    ffn_params: 
+      n_layers: 1
+      hidden_dim: 3072 
+      input_dim: ${model.config.d_model}
+    position_embed: sinusoid
+    layernorm: custom
+
+model_wrapper: 
+  _target_: model.GPT
+  config:
+    optimizer: 
+      _target_: torch.optim.AdamW
+      lr: 2.5e-4
+      weight_decay: 0.01
+
+    lr_schedulers: 
+      linear:
+        _target_: torch.optim.lr_scheduler.LinearLR
+        start_factor: 1e-8
+        total_iters: 2000
+      cosine: 
+        _target_: torch.optim.lr_scheduler.CosineAnnealingLR
+        eta_min: 0
+
+trainer: 
+  max_epochs: 100
